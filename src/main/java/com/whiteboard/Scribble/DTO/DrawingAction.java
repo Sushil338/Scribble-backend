@@ -1,6 +1,8 @@
 package com.whiteboard.Scribble.DTO;
 
+import lombok.Data;
 
+@Data
 public class DrawingAction {
     private String type;
     private double x;

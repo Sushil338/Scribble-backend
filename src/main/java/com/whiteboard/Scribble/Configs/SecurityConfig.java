@@ -4,6 +4,7 @@ import com.whiteboard.Scribble.Services.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -78,7 +79,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Disable CSRF for development
                 .cors(Customizer.withDefaults()) // Allow React to connect
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/login/**").permitAll() // Allow Login/Register
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/test").permitAll()
+                        .requestMatchers("/ws-scribble/**").authenticated()
                         .anyRequest().authenticated() // Protect everything else
                 )
                 .exceptionHandling(exception -> exception

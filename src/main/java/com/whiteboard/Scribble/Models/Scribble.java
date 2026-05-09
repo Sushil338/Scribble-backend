@@ -17,7 +17,7 @@ public class Scribble {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(length = 100, nullable = false)
     private String title;
@@ -36,4 +36,8 @@ public class Scribble {
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private Set<User> collaborators = new HashSet<>();
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String canvasData;
 }
