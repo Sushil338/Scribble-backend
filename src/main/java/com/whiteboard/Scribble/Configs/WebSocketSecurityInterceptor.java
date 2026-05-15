@@ -28,6 +28,10 @@ public class WebSocketSecurityInterceptor implements ChannelInterceptor {
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
+        if (accessor == null || accessor.getCommand() == null) {
+            return message;
+        }
+
         if (StompCommand.CONNECT.equals(accessor.getCommand())) {
             String authHeader = accessor.getFirstNativeHeader("Authorization");
 
@@ -50,6 +54,11 @@ public class WebSocketSecurityInterceptor implements ChannelInterceptor {
             } catch (Exception e) {
                 throw new AccessDeniedException("Authentication Failed: " + e.getMessage());
             }
+        }
+
+        if ((StompCommand.MESSAGE.equals(accessor.getCommand()) || StompCommand.SUBSCRIBE.equals(accessor.getCommand()))
+                && accessor.getUser() == null) {
+            throw new AccessDeniedException("WebSocket authentication required");
         }
         return message;
     }

@@ -37,7 +37,8 @@ public class JwtFilter extends OncePerRequestFilter {
     private final List<String> publicPaths = List.of(
             "/api/auth/login",
             "/api/auth/register",
-            "/api/auth/test"
+            "/api/auth/test",
+            "/ws-scribble"
     );
 
     @Override

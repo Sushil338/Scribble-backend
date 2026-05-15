@@ -1,6 +1,7 @@
 package com.whiteboard.Scribble.Controllers;
 
 import com.whiteboard.Scribble.DTO.CanvasUpdateDTO;
+import com.whiteboard.Scribble.DTO.ChatMessage;
 import com.whiteboard.Scribble.Models.Scribble;
 import com.whiteboard.Scribble.Models.User;
 import com.whiteboard.Scribble.DTO.DrawingAction;
@@ -42,7 +43,7 @@ public class ScribbleController {
     @GetMapping("/mine")
     public ResponseEntity<?> getMyScribbles(Principal principal) {
         User user = getCurrentUser(principal);
-        List<Map<String, Object>> scribbles = scribbleService.getScribblesByOwner(user)
+        List<Map<String, Object>> scribbles = scribbleService.getAccessibleScribbles(user)
                 .stream()
                 .map(this::buildScribbleResponse)
                 .collect(Collectors.toList());
@@ -78,11 +79,41 @@ public class ScribbleController {
         return ResponseEntity.ok(buildScribbleResponse(scribble));
     }
 
+    @PostMapping("/join/{roomCode}")
+    public ResponseEntity<?> joinScribble(@PathVariable String roomCode, Principal principal) {
+        User user = getCurrentUser(principal);
+        Scribble scribble = scribbleService.joinScribble(roomCode, user);
+        return ResponseEntity.ok(buildScribbleResponse(scribble));
+    }
+
+    @PostMapping("/quit/{roomCode}")
+    public ResponseEntity<?> quitScribble(@PathVariable String roomCode, Principal principal) {
+        User user = getCurrentUser(principal);
+        scribbleService.quitScribble(roomCode, user);
+        return ResponseEntity.ok(success("Left room successfully"));
+    }
+
+    @DeleteMapping("/{roomCode}")
+    public ResponseEntity<?> deleteScribble(@PathVariable String roomCode, Principal principal) {
+        User user = getCurrentUser(principal);
+        scribbleService.deleteScribble(roomCode, user);
+        return ResponseEntity.ok(success("Room deleted successfully"));
+    }
+
     // WEBSOCKET: Real-time broadcast only. Drawing lines are not saved here.
     @MessageMapping("/draw/{roomCode}")
     @SendTo("/topic/room/{roomCode}")
     public DrawingAction broadcastDrawing(@DestinationVariable String roomCode, DrawingAction action) {
         return action;
+    }
+
+    @MessageMapping("/chat/{roomCode}")
+    @SendTo("/topic/chat/{roomCode}")
+    public ChatMessage broadcastChat(@DestinationVariable String roomCode, ChatMessage message, Principal principal) {
+        message.setRoomCode(roomCode);
+        message.setUsername(principal != null ? principal.getName() : message.getUsername());
+        message.setSentAt(System.currentTimeMillis());
+        return message;
     }
 
     @ExceptionHandler(RuntimeException.class)
@@ -120,6 +151,14 @@ public class ScribbleController {
         }
     }
 
+    @PutMapping("/save/{roomCode}")
+    public ResponseEntity<?> saveScribble(
+            @PathVariable String roomCode,
+            @RequestBody CanvasUpdateDTO dto,
+            Principal principal) {
+        return updateCanvas(roomCode, dto, principal);
+    }
+
     private Map<String, Object> buildScribbleResponse(Scribble scribble) {
         Map<String, Object> response = new HashMap<>();
         response.put("id", scribble.getId());
@@ -128,6 +167,12 @@ public class ScribbleController {
         response.put("canvasData", scribble.getCanvasData());
         response.put("ownerId", scribble.getOwner() != null ? scribble.getOwner().getId() : null);
         return response;
+    }
+
+    private Map<String, String> success(String message) {
+        Map<String, String> success = new HashMap<>();
+        success.put("message", message);
+        return success;
     }
 
     private Map<String, String> error(String message) {

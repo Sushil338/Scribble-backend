@@ -81,7 +81,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/test").permitAll()
-                        .requestMatchers("/ws-scribble/**").authenticated()
+                        .requestMatchers("/ws-scribble/**").permitAll()
                         .anyRequest().authenticated() // Protect everything else
                 )
                 .exceptionHandling(exception -> exception
