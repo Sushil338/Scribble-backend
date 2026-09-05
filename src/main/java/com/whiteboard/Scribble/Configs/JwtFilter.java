@@ -1,7 +1,6 @@
 package com.whiteboard.Scribble.Configs;
 
 import com.whiteboard.Scribble.Services.JwtService;
-import com.whiteboard.Scribble.Services.UserDetailsServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
